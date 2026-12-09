@@ -1,0 +1,39 @@
+# Reviewed findings that maintainers/scan.sh accepts, one "path:match" per line.
+# Content of the Nexus skill copies: commit ids and sha256 digests in their provenance files,
+# and the author line of a published package. Review this list again after bin/home skills update.
+# Public names the blueprint uses on purpose: the SkillSafe account in download URLs and the Sarah AI product (and its example profile in the Directory skill).
+skills/agentic-grilling/references/README.md:e8e7050ef4481dc64e3e37a2796e55f4c26e767c
+skills/agentic-grilling/scripts/runtime-config.mjs:e8e7050ef4481dc64e3e37a2796e55f4c26e767c
+skills/agentic-grilling/scripts/vendor/governed-harness/provenance.json:12c91343db69e430ff09d48ffcf76bfa71d80bfa2be8afb3b56801bd6e831a53
+skills/agentic-grilling/scripts/vendor/governed-harness/provenance.json:5e4d19935157279c07c7861c1efafb68dc36c8cce7cc82fd1387cfb366b168a8
+skills/agentic-grilling/scripts/vendor/governed-harness/provenance.json:e8e7050ef4481dc64e3e37a2796e55f4c26e767c
+skills/nexus-board/references/license.md:Eric Santos
+skills/nexus-board/references/provenance.md:e0f76aabd07fd763db05193db65ccc7eb48f3c55677afaec8b3eb03c13f5acf9
+skills/nexus-board/references/provenance.md:e307a935c59c0203e299b1a73179248be0426446
+skills/nexus-board/references/provenance.md:Eric Santos
+skills/nexus-board/scripts/vendor/governed-harness/provenance.json:5e4d19935157279c07c7861c1efafb68dc36c8cce7cc82fd1387cfb366b168a8
+skills/nexus-board/scripts/vendor/governed-harness/provenance.json:e8e7050ef4481dc64e3e37a2796e55f4c26e767c
+skills/nexus-directory-agent/provenance.json:5e4d19935157279c07c7861c1efafb68dc36c8cce7cc82fd1387cfb366b168a8
+skills/nexus-directory-agent/provenance.json:9c6035267ae468bad103d18af7be8e0e61a575732f3ab01a3b5f63749c03f76c
+skills/nexus-directory-agent/provenance.json:e76d9197460966d971c4e862319da6ee944ea34c58861369d0a9511bb98f3eeb
+skills/nexus-directory-agent/provenance.json:e8e7050ef4481dc64e3e37a2796e55f4c26e767c
+skills/nexus-docs/references/source.json:14546cddee97bfb87c7ec74562de1354e0b28def51b69b5cdc066d41b598197d
+skills/nexus-docs/references/source.json:1b253ed1ab3269db033961ec6face48ff72e9ee0ec12b309e45d527ae57f85d4
+skills/nexus-docs/references/source.json:a6e46d01b4f983af90cb7a5efb69e993207054fc
+skills/nexus-docs/references/source.json:af06b88429dc7aead4950a923087dc95069279f6cc326729a8665ef0e479d034
+skills/nexus-docs/references/source.json:dd146c92aadb6a044b419992d6c3e9a06dcd1ed8339bc05d7d4e4b2b9b72098e
+commands/skills/run:ericsantos
+MEETING.md:ericsantos
+nexus-home.json:ericsantos
+README.md:Sarah AI
+README.pt-BR.md:Sarah AI
+skills/agentic-grilling/references/README.md:ericsantos
+skills/agentic-grilling/scripts/vendor/governed-harness/provenance.json:ericsantos
+skills/agentic-grilling/SKILL.md:ericsantos
+skills/nexus-board/references/provenance.md:ericsantos
+skills/nexus-canvas/scripts/nexus-canvas.cjs:ericsantos
+skills/nexus-canvas/SKILL.md:ericsantos
+skills/nexus-directory-agent/provenance.json:ericsantos
+skills/nexus-directory-agent/SKILL.md:sarah
+skills/nexus-docs/scripts/nexus-docs.cjs:ericsantos
+skills/nexus-docs/SKILL.md:ericsantos

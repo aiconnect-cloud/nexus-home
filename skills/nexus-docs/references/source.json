@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/aiconnect-cloud/nexus-docs",
+  "commit": "a6e46d01b4f983af90cb7a5efb69e993207054fc",
+  "preview": false,
+  "files": {
+    "SKILL.md": {
+      "source": "skills/nexus-docs/SKILL.md",
+      "sha256": "14546cddee97bfb87c7ec74562de1354e0b28def51b69b5cdc066d41b598197d"
+    },
+    "scripts/nexus-docs.cjs": {
+      "source": "skills/nexus-docs/scripts/nexus-docs.cjs",
+      "sha256": "1b253ed1ab3269db033961ec6face48ff72e9ee0ec12b309e45d527ae57f85d4"
+    },
+    "scripts/rules-v1.js": {
+      "source": "app/public/js/rules-v1.js",
+      "sha256": "af06b88429dc7aead4950a923087dc95069279f6cc326729a8665ef0e479d034"
+    },
+    "scripts/files.js": {
+      "source": "app/public/js/files.js",
+      "sha256": "dd146c92aadb6a044b419992d6c3e9a06dcd1ed8339bc05d7d4e4b2b9b72098e"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/aiconnect-cloud/governed-harness",
+  "revision": "e8e7050ef4481dc64e3e37a2796e55f4c26e767c",
+  "path": "skills/harness-runtime/scripts/harness-runtime.sh",
+  "sha256": "5e4d19935157279c07c7861c1efafb68dc36c8cce7cc82fd1387cfb366b168a8",
+  "license": "MIT",
+  "changes": [
+    "Use mode 600 for state files.",
+    "Ignore curlrc and restrict collector protocols to HTTP(S).",
+    "Let the adapter emit once after releasing the audit lock.",
+    "Enable dry-run only for HARNESS_DRY_RUN=1."
+  ]
+}

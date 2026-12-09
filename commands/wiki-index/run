@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Wiki index: home wiki-index rebuilds INDEX.md from the name and description in the front matter of each page in wiki/, grouped by folder; pages without them are listed apart.
+set -euo pipefail
+root="${HOME_ROOT:?}"
+out="$root/INDEX.md"
+tmp="$out.tmp.$$"; trap 'rm -f "$tmp"' EXIT
+
+# Prints "name<TAB>description" from the front matter, or nothing without one.
+meta() {
+  awk 'NR == 1 && $0 != "---" { exit }
+       NR > 1 && $0 == "---" { done = 1; exit }
+       /^name:/        { sub(/^name:[ \t]*/, "");        gsub(/^["'\'']|["'\'']$/, ""); n = $0 }
+       /^description:/ { sub(/^description:[ \t]*/, ""); gsub(/^["'\'']|["'\'']$/, ""); d = $0 }
+       END { if (done && n != "") printf "%s\t%s\n", n, d }' "$1"
+}
+
+{
+  printf '# Index\n\nThe entry point of the wiki: one line per page, grouped by folder. `bin/home wiki-index` rebuilds it from the `name` and `description` of each page.\n'
+  group="" missing=""
+  # sorted by folder first, so each folder is one group
+  while IFS= read -r f; do
+    rel="${f#$root/}"; folder="$(dirname "${rel#wiki/}")"
+    m="$(meta "$f")"
+    if [ -z "$m" ]; then missing="$missing- $rel"$'\n'; continue; fi
+    if [ "$folder" != "$group" ]; then
+      group="$folder"; [ "$group" = "." ] && label="Wiki" || label="$(printf '%s' "${group:0:1}" | tr '[:lower:]' '[:upper:]')${group:1}"
+      printf '\n## %s\n\n' "$label"
+    fi
+    name="${m%%$'\t'*}"; desc="${m#*$'\t'}"
+    if [ -n "$desc" ]; then printf -- '- [%s](%s): %s\n' "$name" "$rel" "$desc"; else printf -- '- [%s](%s)\n' "$name" "$rel"; fi
+  done < <(find "$root/wiki" -type f -name '*.md' 2>/dev/null | awk '{ d = $0; sub(/\/[^\/]*$/, "", d); print d "\t" $0 }' | LC_ALL=C sort | cut -f2-)
+  [ -z "$missing" ] || printf '\n## Pages without name in the front matter\n\n%s' "$missing"
+} > "$tmp"
+mv "$tmp" "$out"
+echo "INDEX.md: $(grep -c '^- \[' "$out") pages"

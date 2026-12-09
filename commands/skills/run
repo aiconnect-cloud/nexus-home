@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Skills: home skills [check] compares the Nexus skills that nexus-home.json lists with their published packages; home skills update [name...] replaces the outdated ones and prints which version became which.
+set -euo pipefail
+dir="$HOME_ROOT/skills"
+base="${SKILLSAFE_SKILLS_URL:-https://skillsafe.aiconnect.store/ericsantos/skills}"
+cmd="${1:-check}"; [ $# -gt 0 ] && shift
+case "$cmd" in
+  check|update) ;;
+  -h|--help|help) echo "usage: home skills [check|update] [name...]"; exit 0 ;;
+  *) echo "unknown subcommand: $cmd (use check or update)" >&2; exit 2 ;;
+esac
+
+ver() { sed -n 's/^ *version: *["'\'']\{0,1\}\([^"'\'']*\)["'\'']\{0,1\} *$/\1/p' "$1/SKILL.md" 2>/dev/null | head -1 || true; }
+
+manifest="$HOME_ROOT/nexus-home.json"
+# The download link nexus-home.json lists for a skill (SKILLSAFE_SKILLS_URL overrides it), else the SkillSafe address.
+url_of() { local u=""; [ -n "${SKILLSAFE_SKILLS_URL:-}" ] || u=$(jq -r --arg s "$1" '.skills[]? | select(.skill == $s) | .download' "$manifest" 2>/dev/null || true); echo "${u:-$base/$1/download}"; }
+
+# Without names: the skills nexus-home.json lists; without it, every skill folder (not a link) whose SKILL.md has a version.
+names=(${@+"$@"})
+if [ ${#names[@]} -eq 0 ] && [ -f "$manifest" ]; then
+  while IFS= read -r s; do [ -n "$s" ] && names+=("$s"); done < <(jq -r '.skills[]?.skill' "$manifest" 2>/dev/null || true)
+fi
+if [ ${#names[@]} -eq 0 ]; then
+  for d in "$dir"/*/; do d=${d%/}; [ -L "$d" ] || [ -z "$(ver "$d")" ] || names+=("$(basename "$d")"); done
+fi
+
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+outdated=0
+for s in ${names[@]+"${names[@]}"}; do
+  old=$(ver "$dir/$s")
+  if ! curl -fsSL --max-time 60 -o "$tmp/$s.zip" "$(url_of "$s")" 2>/dev/null; then echo "$s: not found on SkillSafe, skipped"; continue; fi
+  unzip -q "$tmp/$s.zip" -d "$tmp/$s"
+  [ -f "$tmp/$s/$s/SKILL.md" ] || { echo "$s: unexpected package layout, skipped" >&2; continue; }
+  new=$(ver "$tmp/$s/$s")
+  if [ "$old" = "$new" ]; then
+    if diff -rq "$dir/$s" "$tmp/$s/$s" >/dev/null 2>&1; then echo "$s: current $old"; else echo "$s: $old, files differ from the published $new (kept)"; fi
+    continue
+  fi
+  if [ -n "$old" ] && [ "$(printf '%s\n%s\n' "$old" "$new" | sort -V | tail -1)" = "$old" ]; then echo "$s: installed $old is ahead of the published $new (kept)"; continue; fi
+  outdated=$((outdated + 1))
+  if [ "$cmd" = check ]; then echo "$s: outdated ${old:-none} -> $new"; continue; fi
+  rm -rf "${dir:?}/$s"; cp -R "$tmp/$s/$s" "$dir/$s"
+  echo "$s: updated ${old:-none} -> $new"
+done
+[ "$cmd" = check ] && [ $outdated -gt 0 ] && echo "run: home skills update"
+exit 0

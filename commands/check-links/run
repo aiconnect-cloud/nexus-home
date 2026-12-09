@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+# Check links: home check-links [path...] lists relative Markdown links and front-matter paths (related, superseded_by, source_raw) that point to a missing file; exits 1 if any. Without paths, checks every .md outside raw/, skills/ and backups/.
+import os, re, sys
+from urllib.parse import unquote
+
+ROOT = os.environ.get("HOME_ROOT") or os.getcwd()
+SKIP_DIRS = {"raw", "skills", "backups", ".git", ".claude", ".agents", "node_modules", ".obsidian"}
+SKIP_FILES = {"TEMPLATE.md"}  # its links are examples
+LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
+FENCE = re.compile(r"^\s*(```|~~~)")
+CODE = re.compile(r"`[^`]*`")
+# related and superseded_by are relative to the page; source_raw is relative to the root (TEMPLATE.md)
+FM_KEYS = {"related": "page", "superseded_by": "page", "source_raw": "root"}
+
+
+def skip(target):
+    return (not target or target.startswith(("#", "/", "~", "<")) or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target)
+            or "{" in target or "*" in target)
+
+
+def exists(base, target):
+    path = unquote(target.split("#")[0].split("?")[0])
+    return not path or os.path.exists(os.path.normpath(os.path.join(base, path)))
+
+
+def check(file):
+    rel, page = os.path.relpath(file, ROOT), os.path.dirname(file)
+    lines = open(file, encoding="utf-8", errors="replace").read().split("\n")
+    bad, fenced, key = [], False, None
+    fm = len(lines) > 1 and lines[0].strip() == "---"
+    for n, line in enumerate(lines, 1):
+        if fm and n > 1 and line.strip() == "---":
+            fm = False
+            continue
+        if fm:
+            m = re.match(r"^([A-Za-z_]+):\s*(.*)$", line)
+            if m:
+                key, value = m.group(1), m.group(2).strip().strip("\"'")
+                values = [value] if value and not value.startswith("[") else []
+            else:
+                item = re.match(r"^\s+-\s+(.+?)\s*$", line)
+                values = [item.group(1).strip("\"'")] if item else []
+            for v in values:
+                if key in FM_KEYS and v.endswith(".md") and not skip(v):
+                    if not exists(page if FM_KEYS[key] == "page" else ROOT, v):
+                        bad.append(f"{rel}:{n}: {key}: {v}")
+            continue
+        if FENCE.match(line):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        for target in LINK.findall(CODE.sub("", line)):
+            if not skip(target) and not exists(page, target):
+                bad.append(f"{rel}:{n}: {target}")
+    return bad
+
+
+def files(paths):
+    for p in paths:
+        p = os.path.join(ROOT, p)
+        if os.path.isfile(p):
+            yield p
+            continue
+        for d, dirs, names in os.walk(p):
+            dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS)
+            for name in sorted(names):
+                if name.endswith(".md") and name not in SKIP_FILES:
+                    yield os.path.join(d, name)
+
+
+broken = [b for f in files(sys.argv[1:] or ["."]) for b in check(f)]
+print("\n".join(broken) if broken else "no broken links")
+sys.exit(1 if broken else 0)

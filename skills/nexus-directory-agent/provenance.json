@@ -1,0 +1,27 @@
+{
+  "version": "0.2.2",
+  "collection": "https://skillsafe.aiconnect.store/ericsantos/collections/governed-harness",
+  "upstreamRepository": "https://github.com/aiconnect-cloud/governed-harness",
+  "upstreamRevision": "e8e7050ef4481dc64e3e37a2796e55f4c26e767c",
+  "upstreamVersion": "0.1.0",
+  "upstreamLicense": "MIT",
+  "generatedBy": "harness-skill-creator@0.1.0",
+  "directoryClientSource": {
+    "repository": "https://github.com/aiconnect-cloud/nexus-directory",
+    "revision": null,
+    "path": "scripts/nexus-directory.sh",
+    "sha256": "9c6035267ae468bad103d18af7be8e0e61a575732f3ab01a3b5f63749c03f76c",
+    "source": "working-tree"
+  },
+  "files": {
+    "scripts/harness-runtime.sh": "e76d9197460966d971c4e862319da6ee944ea34c58861369d0a9511bb98f3eeb",
+    "THIRD_PARTY_LICENSES.txt": "eb6172b26ef8491d124b35266448942acf1db18223f550a70f33bf04002d30c4"
+  },
+  "localPatches": [
+    {
+      "path": "scripts/harness-runtime.sh",
+      "upstreamSha256": "5e4d19935157279c07c7861c1efafb68dc36c8cce7cc82fd1387cfb366b168a8",
+      "reason": "Publish state atomically with mode 0600 so interruption before wrapper cleanup does not expose or block recovery of private state. Support shasum as the SHA-256 fallback for observability redaction on macOS."
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Logbook: home log "<short line>" adds an entry now; home log shows today; home log -d YYYY-MM-DD shows a day.
+exec "$HOME_ROOT/skills/logbook/log.sh" "$@"

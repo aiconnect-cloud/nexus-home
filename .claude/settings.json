@@ -1,0 +1,49 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/home day check"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/home day check"
+          }
+        ]
+      }
+    ]
+  },
+  "sandbox": {
+    "filesystem": {
+      "allowWrite": [
+        "~/.local/state/nexus-bridge",
+        "~/.local/state/nexus-board",
+        "~/.local/state/nexus-docs",
+        "~/.local/state/nexus-canvas",
+        "~/.local/state/agentic-grilling",
+        "~/.local/state/harness/nexus-board",
+        "~/.local/state/harness/nexus-directory-agent",
+        "~/.local/state/nexus-home/directory",
+        "~/.local/state/harness/agentic-grilling"
+      ]
+    },
+    "excludedCommands": [
+      "git remote remove origin",
+      "node skills/nexus-bridge/scripts/nexus-bridge.mjs request *"
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git remote remove origin)",
+      "Bash(node skills/nexus-bridge/scripts/nexus-bridge.mjs request *)"
+    ]
+  }
+}

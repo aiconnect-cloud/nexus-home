@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "name": "nexus-home",
+  "version": "0.1.0-dev",
+  "repository": "https://github.com/aiconnect-cloud/nexus-home",
+  "meeting": {
+    "ref": "v0.10.0",
+    "commit": "b043eb74dc374675881243ed46970173ac313452",
+    "path": "app/starter/template/MEETING.md",
+    "sha256": "da87dfaa0b02ef492a8ef7a73a50636d0e336ddcc037eba5ab130234fc44b293"
+  },
+  "skills": [
+    {
+      "skill": "nexus-meeting",
+      "version": "0.11.0",
+      "download": "https://skillsafe.aiconnect.store/ericsantos/skills/nexus-meeting/download"
+    },
+    {
+      "skill": "nexus-bridge",
+      "version": "0.2.4",
+      "download": "https://skillsafe.aiconnect.store/ericsantos/skills/nexus-bridge/download"
+    },
+    {
+      "skill": "nexus-board",
+      "version": "0.10.0",
+      "download": "https://skillsafe.aiconnect.store/ericsantos/skills/nexus-board/download"
+    },
+    {
+      "skill": "nexus-docs",
+      "version": "0.3.0",
+      "download": "https://skillsafe.aiconnect.store/ericsantos/skills/nexus-docs/download"
+    },
+    {
+      "skill": "nexus-canvas",
+      "version": "0.14.0",
+      "download": "https://skillsafe.aiconnect.store/ericsantos/skills/nexus-canvas/download"
+    },
+    {
+      "skill": "agentic-grilling",
+      "version": "0.5.2",
+      "download": "https://skillsafe.aiconnect.store/ericsantos/skills/agentic-grilling/download"
+    },
+    {
+      "skill": "nexus-directory-agent",
+      "version": "0.2.2",
+      "download": "https://skillsafe.aiconnect.store/ericsantos/skills/nexus-directory-agent/download"
+    }
+  ],
+  "files": {
+    ".claude/settings.json": "c7baf856abb0e9d51abce2b5b43c8a780ba4291647cd4ff9fc645af35230547d",
+    ".codex/hooks.json": "e5bacf5454362aae798d99f1949cd2f69c07041f5c454bc6276140c1e8df1498",
+    ".gitignore": "824f01542f9b3f1e07d2be7e43b192415f6569292cf932d0ae602f75c171f067",
+    "CHANGELOG.md": "5302c202f852cbb82fb5ff4452dad3a78bb3072afb5c61cd817587cc86496944",
+    "CLAUDE.md": "31a04dd11f92393c3d29b92fefb813346e64873f7cbc8f730027ffe4cd593997",
+    "HOME.md": "f00d50ad833eac5dfefd7fa007ca65a17a867cec76d77df56201411b3f6b35dd",
+    "LICENSE": "eb6172b26ef8491d124b35266448942acf1db18223f550a70f33bf04002d30c4",
+    "MEETING.md": "da87dfaa0b02ef492a8ef7a73a50636d0e336ddcc037eba5ab130234fc44b293",
+    "README.md": "343a791093666e5dcdd84023a5d8105d6b390e8445163db3a82796ddaad603ce",
+    "README.pt-BR.md": "8923b6e3574e152ba3d86027e977f1ca5d05d3534ca95c8ce9fed51c3dd80ae9",
+    "TEMPLATE.md": "5ad13cd4d8da23c40d3de7a05cca8f9d9ddce833476a41b586ebb738334732dd",
+    "bin/home": "8e5ae1afc82f42c24106f72523588f8956e5dd299f889a94172e81e50fd81bfe",
+    "commands/README.md": "cb6c9c0998db6cc7f61dea3699cedc6e8b58ca977015b60a03d0f2d66325a667",
+    "commands/board-backup/run": "2fce58cabd4ce3338cc60cfadc751a8d62a0f1f94466eeb87a5f295bbe02ad5f",
+    "commands/board-backup/test.sh": "1277bcf0685ab1717f142b32bb87baf0dee2afb2c85f6a880a3f2862d60d63ff",
+    "commands/check-links/run": "937389db3cb6d5fcca0ae07defe73cd7c0802e45ccbf4e25c04fee538a52a5c2",
+    "commands/check-links/test.sh": "5bd4b3b1834ed3f8db3196d78ef738273ad55c8ab55c2182a0abd0ff96ea8cb9",
+    "commands/day/run": "79ed759d12e26a15b79a7d8e50a58743409215aa67be688081b075e9e755adc7",
+    "commands/day/test.sh": "b0d5c1efe9e33a66a3ea6955e215871e911f88118a5f1775286ad7ea05ca7674",
+    "commands/doctor/run": "378c30ec5f01dcce778a62a1ec9c65945a4ba708b55f019a19d393dd1b882bbb",
+    "commands/doctor/test.sh": "61aac9a7104f8d6438a480425fdbc3a50895cff46894cfb54e4466668bb8efac",
+    "commands/inbox/run": "d35abce6998aaf66e37849f4211cb8cfde36f5e4be493cb43dbc38ac4e96c159",
+    "commands/inbox/test.sh": "a5e69c7b5d5de40406c3942ecaa578f12091012b93e9d61664f63147cbcb5bf5",
+    "commands/log/run": "9758f07a9be7d3728f8d1dafc70861bfa071d3895fc6b6524d8a8f6e9b73cd44",
+    "commands/skills/run": "1e558ff80d1984a080d09441edfeb5d9e87b724f6bc45c1b52f2241f0a83abaa",
+    "commands/skills/test.sh": "db5a8bcbb16e4b9aa709d3d9163103292759ee71d8443451adfa834fa93c6291",
+    "commands/update/run": "dad5cf9b9a13aefcca2dbd208009316d4054c77ff3c9de5cfc71ac60fa1a761c",
+    "commands/update/test.sh": "2353833c59e8cef490166095e7124f61819e14c571a219fd3a02d12ebd79d5d6",
+    "commands/wiki-index/run": "a36318d1d4e9b567399494bfc1cf7ea6c622082a0d9e2f8e7063c8a119e9b78c",
+    "commands/wiki-index/test.sh": "b586e032e198da1683f3bd00f9ea9032d797217ed978d16679e2c3713d762789",
+    "skills/daily-wrap-up/SKILL.md": "2b733db71519d8efe64a0d7436be5b10776df7b0dbde96761fd98aaf314a4c87",
+    "skills/home-board/SKILL.md": "d8da6e29b1da1e6075d2275ba3cf82d798858e67ba822236ff07e563bd0f3647",
+    "skills/home-board/restore.sh": "4cbe7de2d700c69646b6888c0babe1aca5325b36c95595d8660025ec12d73a95",
+    "skills/home-board/test.sh": "915c908aa1aa318257038da97ef47e5bee23257ec2f3cbcc27a9d724549f24d9",
+    "skills/home-cli/SKILL.md": "f8b177a194acdd624a21cd3fc18e77ded1afaa20c26b1236ef6cb2487f7fc7aa",
+    "skills/logbook/SKILL.md": "fb4fed7eb33a913d03d261aa235fe602dfe9132afccb840e9102c2e48c744696",
+    "skills/logbook/log.sh": "d85c4962efd634b64a8f20882e5681a34f866ff8dcf0c44ff3da5968794fbece",
+    "skills/logbook/test.sh": "7cb099e67b7bf730d761a6baa2770063216d02cd5f2022b481c04bcd14bf8241",
+    "skills/morning-brief/SKILL.md": "ada7aae3faa335835e1cea6835fa6e1a265bae88de83a3fc86024e540cabe511",
+    "skills/wiki-search/SKILL.md": "dc529df914b7273727593dc86f7fa272285341dabf4e7c46357a301ffdf8f9c3",
+    "skills/wrap-up/SKILL.md": "37340b84f29bbcefded50db8cd3633f13e84c056bb5c02145db6eb68a565b292",
+    "skills/wrap-up/test.sh": "3d3d8e52d174b9bcbfeb92501d5dd133419a4c65fb6a969a6dfd40f89965ad61"
+  },
+  "seeds": [
+    "AGENTS.md",
+    "INDEX.md",
+    "logbook/",
+    "wiki/",
+    "raw/",
+    "backups/"
+  ],
+  "blueprintOnly": [
+    "BOOTSTRAP.md",
+    "CONTRIBUTING.md",
+    "maintainers/",
+    "mods/",
+    ".claude-plugin/"
+  ]
+}

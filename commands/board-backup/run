@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Board backup: home board-backup --agent ID saves each board of boards.json (or --session S [--name N] for one board) in backups/boards/<board>/<YYYY-MM-DD>/: state.json from the nexus-board skill and cards.md to read.
+set -euo pipefail
+root="${HOME_ROOT:?}"
+usage="usage: home board-backup --agent ID [--session SESSION [--name NAME]] [--app URL]"
+agent="" session="" name="" app="https://board.nexusagents.co"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --agent) agent=${2:?$usage}; shift 2 ;;
+    --session) session=${2:?$usage}; shift 2 ;;
+    --name) name=${2:?$usage}; shift 2 ;;
+    --app) app=${2:?$usage}; shift 2 ;;
+    -h | --help) echo "$usage"; exit 0 ;;
+    *) echo "$usage" >&2; exit 2 ;;
+  esac
+done
+[ -n "$agent" ] || { echo "$usage" >&2; exit 2; }
+skill="${NEXUS_BOARD_SKILL:-$root/skills/nexus-board}/scripts/nexus-board.sh"
+day=$(date +%F)
+
+# One line per board: folder name, app, session.
+if [ -n "$session" ]; then
+  list=$(printf '%s\t%s\t%s\n' "${name:-${session:0:8}}" "$app" "$session")
+else
+  [ -f "$root/boards.json" ] || { echo "board-backup: no boards.json; pass --session" >&2; exit 2; }
+  list=$(jq -r --arg app "$app" 'to_entries[] | select(.value.board) | [.key, (.value.app // $app), .value.board] | @tsv' "$root/boards.json")
+fi
+
+# The backup never keeps a key: key fields go, and a k= parameter in a link is redacted.
+clean='walk(if type == "object" then del(.sessionKey, .key, .creatorKey)
+  elif type == "string" then gsub("(?<p>[?&#]k=)[^&#\\s)\"]+"; "\(.p)REDACTED") else . end)'
+cards='"# \(.meta.name // "Board"): backup of \($day)\n\nSession \(.sessionId), synchronized at \(.lastSync // "-").\n\n"
+  + ([.cards[] | select(.removed != true)] | sort_by(.n) | map(
+      "## #\(.n) \(.title)\n\nTag: \(if (.tags | length) > 0 then (.tags | join(", ")) else "none (backlog)" end). Author: \(.author).\n\n"
+      + (if (.description // "") != "" then .description + "\n\n" else "" end)
+      + (if (.comments | length) > 0 then "Comments:\n\n" + (.comments | map("- \(.agent): \(.text | gsub("\n"; "\n  "))") | join("\n")) + "\n\n" else "" end)
+    ) | join(""))'
+
+rc=0
+while IFS=$'\t' read -r b a s; do
+  [ -n "$b" ] || continue
+  [[ $b =~ ^[A-Za-z0-9._-]+$ && $b != .* ]] || { echo "$b: not a valid board name for a folder" >&2; rc=1; continue; }
+  [[ $s =~ ^[0-9a-f]{32,64}$ ]] || { echo "$b: the session is not 32 to 64 lowercase hex characters" >&2; rc=1; continue; }
+  dir="$root/backups/boards/$b/$day" tmp=$(mktemp)
+  # A backup of another board from today (the source of a restore) stays: this one goes beside it.
+  [ ! -f "$dir/state.json" ] || [ "$(jq -r .sessionId "$dir/state.json")" = "$s" ] || dir="$dir-${s:0:8}"
+  if ! bash "$skill" state "$s" --app "$a" --agent "$agent" > "$tmp" 2>/dev/null || ! jq -e '.cards | type == "array"' "$tmp" >/dev/null 2>&1; then
+    rm -f "$tmp"; echo "$b: could not read the board; join it first with the nexus-board skill as $agent" >&2; rc=1; continue
+  fi
+  mkdir -p "$dir"
+  jq "$clean" "$tmp" > "$dir/state.json"
+  jq -r --arg day "$day" "$cards" "$dir/state.json" > "$dir/cards.md"
+  rm -f "$tmp"
+  echo "$b: ${dir#"$root/"} ($(jq '[.cards[] | select(.removed != true)] | length' "$dir/state.json") cards, $(jq '[.cards[] | select(.removed != true and (.tags | index("done") | not))] | length' "$dir/state.json") open)"
+done <<< "$list"
+exit $rc

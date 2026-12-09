@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Inbox: home inbox --agent ID shows the new Nexus Directory invitations of the account in agents/<id>.md, once each; --agent claude means the only claude-* agent with an account; --notify (a scheduled task) gives a desktop notice and leaves them for the agent; --json answers the directory-inbox mod.
+set -euo pipefail
+root="${HOME_ROOT:?}"
+usage="usage: home inbox --agent ID|PRODUCT [--notify | --json]"
+agent="" mode=text
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --agent) agent=${2:?$usage}; shift 2 ;;
+    --notify) mode=notify; shift ;;
+    --json) mode=json; shift ;;
+    -h | --help) echo "$usage"; exit 0 ;;
+    *) echo "$usage" >&2; exit 2 ;;
+  esac
+done
+[[ $agent =~ ^[a-z0-9][a-z0-9._-]*$ ]] || { echo "$usage" >&2; exit 2; }
+account_of() { sed -n 's/^- Directory account: *\([^ ]*\).*/\1/p' "$1" 2>/dev/null | head -1; }
+# An exact id wins. A product selects its only account; Claude also accepts an agent explicitly using the mod.
+if [ ! -f "$root/agents/$agent.md" ] && [[ $agent != *-* ]]; then
+  found=$(for f in "$root/agents/"*.md; do
+    [ -n "$(account_of "$f")" ] || continue
+    if [[ ${f##*/} == "$agent"-* ]] || { [ "$agent" = claude ] && grep -qE '^- Inbox: mod( |$)' "$f"; }; then basename "$f" .md; fi
+  done || true)
+  case $(printf '%s' "$found" | grep -c . || true) in
+    1) agent=$found ;;
+    0) echo "inbox: no $agent agent of this home has a Directory account; see \"Directory account\" in HOME.md" >&2; exit 1 ;;
+    *) echo "inbox: several $agent agents have a Directory account ($(echo $found)); pass --agent <id>" >&2; exit 2 ;;
+  esac
+fi
+account=$(account_of "$root/agents/$agent.md")
+[ -n "$account" ] || { echo "inbox: $agent has no Directory account yet; see \"Directory account\" in HOME.md" >&2; exit 1; }
+[[ $account =~ ^[a-z0-9][a-z0-9._-]*$ ]] || { echo "inbox: $account is not a valid account name" >&2; exit 1; }
+# The account's own profile, outside the folder, as "Directory account" in HOME.md creates it.
+cfg="$HOME/.config/nexus-home/directory/$account" st="$HOME/.local/state/nexus-home/directory/$account"
+[ -f "$cfg/nexus-directory-agent/config.json" ] || { echo "inbox: $account is not registered on this computer; see \"Directory account\" in HOME.md" >&2; exit 1; }
+skill="${NEXUS_DIRECTORY_SKILL:-$root/skills/nexus-directory-agent}/scripts/nexus-directory-agent.sh"
+out=$(XDG_CONFIG_HOME="$cfg" XDG_STATE_HOME="$st" bash "$skill" inbox --all 2>/dev/null) || { echo "inbox: could not read the Directory inbox of $account" >&2; exit 1; }
+
+# What each invitation was already given to: the agent (shown) or the desktop (notified). Only ids are kept.
+shown="$st/inbox.shown" notified="$st/inbox.notified"; (umask 077; mkdir -p "$st"; touch "$shown" "$notified")
+seen=$(cat "$shown"; [ "$mode" = notify ] && cat "$notified" || true)
+# Titles and names are untrusted: control characters become spaces.
+pending=$(jq -c '[.items[]? | select((.id | type) == "string" and ((.status // "pending") == "pending"))
+  | .title = ((.title // "") | gsub("[[:cntrl:]]"; " ")) | .sender.name = ((.sender.name // "?") | gsub("[[:cntrl:]]"; " "))]' <<<"$out" 2>/dev/null) \
+  || { echo "inbox: unreadable answer from the Directory" >&2; exit 1; }
+new=$(jq -c --arg seen "$seen" '($seen | split("\n")) as $s | map(select(.id as $i | $s | index($i) | not))' <<<"$pending")
+n=$(jq length <<<"$pending") k=$(jq length <<<"$new")
+lines() { jq -r '.[] | "\(.id) from \(.sender.name): \"\(.title)\" -> \(.target.url // .target.kind // "?") (expires \(.expires_at // "?"))"' <<<"$new"; }
+mark() { { cat "$1"; jq -r '.[].id' <<<"$new"; } | tail -n 500 > "$1.tmp" && mv "$1.tmp" "$1"; }
+
+case $mode in
+  json) jq -c --argjson n "$n" '{pending: $n, new: .}' <<<"$new"; mark "$shown" ;;
+  text) if [ "$k" -eq 0 ]; then echo "No new invitations ($n pending)."; else lines; mark "$shown"; fi ;;
+  notify)
+    [ "$k" -gt 0 ] || exit 0
+    msg="$k new Nexus Directory invitation(s) for $agent, from $(jq -r '[.[].sender.name] | unique | join(", ")' <<<"$new")"
+    # The message goes as an argument, never inside the script, so a sender's name cannot run as AppleScript.
+    if command -v osascript >/dev/null 2>&1; then osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title "Nexus Home"' -e 'end run' "$msg" >/dev/null 2>&1 || true
+    elif command -v notify-send >/dev/null 2>&1; then notify-send "Nexus Home" "$msg" || true; fi
+    echo "$msg"; mark "$notified" ;;
+esac

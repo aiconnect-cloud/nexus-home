@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Update: home update [--dry-run] brings the latest release of the blueprint files (rules, commands, home skills): an untouched file is replaced, a file you edited stays and the new one lands next to it as <file>.new; your files, the seeds and the Nexus skills are never touched.
+set -euo pipefail
+root="${HOME_ROOT:?}"
+m="$root/nexus-home.json"
+usage="usage: home update [--dry-run]"
+dry=
+case "${1:-}" in "") ;; --dry-run) dry=1 ;; -h | --help) echo "$usage"; exit 0 ;; *) echo "$usage" >&2; exit 2 ;; esac
+fail() { echo "update: $1" >&2; exit 1; }
+[ -f "$m" ] || fail "nexus-home.json is missing; this folder is not a Nexus Home"
+sha() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
+ver() { sed -n 's/^ *version: *["'\'']\{0,1\}\([^"'\'']*\)["'\'']\{0,1\} *$/\1/p' "$1" 2>/dev/null | head -1 || true; }
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+
+# The source: NEXUS_HOME_TARBALL (any curl URL, file:// included), else the latest GitHub release, else main while there is none.
+url=${NEXUS_HOME_TARBALL:-}
+if [ -z "$url" ]; then
+  repo=$(jq -r '.repository // ""' "$m"); slug=${repo#https://github.com/}
+  [[ $slug =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || fail "unexpected repository in nexus-home.json: $repo"
+  tag=$(curl -fsSL --max-time 30 "https://api.github.com/repos/$slug/releases/latest" 2>/dev/null | jq -r '.tag_name // ""' 2>/dev/null || true)
+  if [[ $tag =~ ^[A-Za-z0-9._+-]+$ ]]; then url="https://codeload.github.com/$slug/tar.gz/refs/tags/$tag"
+  else url="https://codeload.github.com/$slug/tar.gz/refs/heads/main"; fi
+fi
+curl -fsSL --max-time 120 -o "$tmp/src.tar.gz" "$url" 2>/dev/null || fail "could not download $url (no network, or the repository is not public)"
+mkdir "$tmp/new"; tar -xzf "$tmp/src.tar.gz" -C "$tmp/new" --strip-components 1 || fail "the download is not a tarball of the blueprint"
+new="$tmp/new"; nm="$new/nexus-home.json"
+jq -e '(.files | type) == "object" and (.version | type) == "string"' "$nm" >/dev/null 2>&1 || fail "the download has no valid nexus-home.json"
+
+# Never touched: the person's files, the seeds, the blueprint-only files and the Nexus skills, by both manifests.
+protected=$(printf '%s\n' nexus-home.json WORKROOM.md boards.json agents/ AGENTS.md INDEX.md wiki/ raw/ logbook/ backups/
+  jq -r '(.seeds // [])[], (.blueprintOnly // [])[], ((.skills // [])[].skill | "skills/" + . + "/")' "$m" "$nm")
+is_protected() {
+  local q
+  while IFS= read -r q; do
+    [ -n "$q" ] || continue
+    case $q in */) [[ $1 == "$q"* ]] && return 0 ;; *) [ "$1" = "$q" ] && return 0 ;; esac
+  done <<< "$protected"
+  return 1
+}
+# The downloaded manifest is input from outside: only plain relative paths inside the home.
+safe() { case $1 in "" | /* | -* | .. | ../* | */.. | */../* | *$'\n'*) return 1 ;; esac; }
+
+# Plan everything first, and check every downloaded file against its manifest, so a bad download changes nothing.
+old=$(jq -c '.files // {}' "$m")
+plan=()
+while IFS=$'\t' read -r h p; do
+  [[ $h =~ ^[0-9a-f]{64}$ ]] && safe "$p" || fail "the downloaded manifest has an unsafe entry: $p"
+  is_protected "$p" && continue
+  src="$new/$p" dst="$root/$p"
+  [ -f "$src" ] && [ ! -L "$src" ] && [ "$(sha "$src")" = "$h" ] || fail "the download does not match its manifest ($p); nothing was changed"
+  was=$(jq -r --arg p "$p" '.[$p] // ""' <<< "$old")
+  if [ -L "$dst" ] || [ -d "$dst" ]; then echo "skipped $p: not a plain file here"; continue; fi
+  if [ ! -e "$dst" ]; then plan+=("add $p"); continue; fi
+  cur=$(sha "$dst")
+  if [ "$cur" = "$h" ]; then continue; fi # already the new one
+  if [ -n "$was" ] && [ "$cur" = "$was" ]; then plan+=("replace $p")
+  elif [ "$was" = "$h" ]; then continue # edited here, and the blueprint did not change it
+  else plan+=("new $p"); fi # edited here, or a file of the person's with the same name
+done < <(jq -r '.files | to_entries[] | "\(.value)\t\(.key)"' "$nm")
+# A blueprint file the new version dropped goes away only if it was not edited here.
+while IFS=$'\t' read -r h p; do
+  safe "$p" && ! is_protected "$p" && [ -f "$root/$p" ] && [ ! -L "$root/$p" ] || continue
+  if [ "$(sha "$root/$p")" = "$h" ]; then plan+=("remove $p"); else echo "kept $p: no longer in the blueprint, and edited here"; fi
+done < <(jq -r --argjson old "$old" '.files as $n | $old | to_entries[] | select($n[.key] == null) | "\(.value)\t\(.key)"' "$nm")
+
+would=; [ -n "$dry" ] && would="would have "
+for e in ${plan[@]+"${plan[@]}"}; do
+  a=${e%% *} p=${e#* }
+  case $a in
+    add) t="$root/$p"; echo "${would}added $p" ;;
+    replace) t="$root/$p"; echo "${would}replaced $p" ;;
+    new) t="$root/$p.new"; echo "${would}kept $p (edited here); the new version is $p.new" ;;
+    remove) echo "${would}removed $p"; [ -n "$dry" ] || rm -f "$root/$p"; continue ;;
+  esac
+  [ -n "$dry" ] && continue
+  mkdir -p "$(dirname "$t")"
+  cp -p "$new/$p" "$t.tmp.$$" && mv -f "$t.tmp.$$" "$t" # a new inode: a running script (this one too) keeps reading the old file
+done
+
+# The Nexus skills are not replaced here: bin/home skills update brings them from SkillSafe.
+behind=$(jq -r '(.skills // [])[] | "\(.skill)\t\(.version)"' "$nm" | while IFS=$'\t' read -r s v; do
+  l=$(ver "$root/skills/$s/SKILL.md")
+  if [ -z "$l" ] || { [ "$l" != "$v" ] && [ "$(printf '%s\n%s\n' "$l" "$v" | sort -V | tail -1)" = "$v" ]; }; then printf ' %s %s -> %s' "$s" "${l:-none}" "$v"; fi
+done)
+[ -z "$behind" ] || echo "Nexus skills behind this version:$behind; run: bin/home skills update"
+
+from=$(jq -r '.version // "?"' "$m") to=$(jq -r '.version' "$nm")
+if [ -n "$dry" ]; then echo "nexus-home $from -> $to (dry run: nothing changed)"; exit 0; fi
+cp "$nm" "$m.tmp.$$" && mv -f "$m.tmp.$$" "$m"
+if [ ${#plan[@]} -eq 0 ] && [ "$from" = "$to" ]; then echo "nexus-home $to: already up to date"; else echo "nexus-home $from -> $to"; fi

@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# Day: home day open|close [--agent ID] prints what the agent reads for the Morning Brief or the Daily Wrap-up (--save FILE records its text in logbook/day/<date>.md); home day check is the session hook; home day status shows the day.
+set -u # no -e: a home without a board, pending items or a logbook still gets the sections it has
+usage="usage: home day status | check | open [--agent ID] [--save FILE] | close [--date YYYY-MM-DD] [--agent ID] [--save FILE]"
+cmd=${1:-status}; shift || true
+date_arg="" save="" agent=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --save) save=${2:?--save needs a file}; shift 2 ;;
+    --date) date_arg=${2:?--date needs YYYY-MM-DD}; shift 2 ;;
+    --agent) agent=${2:?--agent needs your id}; shift 2 ;;
+    *) echo "$usage" >&2; exit 2 ;;
+  esac
+done
+root="${HOME_ROOT:?}"
+now=${HOME_DAY_NOW:-$(date '+%Y-%m-%dT%H:%M')} # HOME_DAY_NOW only for the self-check
+today=${now%%T*} hm=${now#*T}
+# The hours come from the ## Home section of WORKROOM.md ("- Day start: 08:00", "- Day close: 18:00"; only the hour counts).
+hour_of() { awk -v k="- $1:" '/^## /{h=($0=="## Home")} h && index($0,k)==1{sub(/^[^:]*: *0*/,""); print $0+0; exit}' "$root/WORKROOM.md" 2>/dev/null; }
+START_HOUR=$(hour_of 'Day start'); START_HOUR=${START_HOUR:-8} # the Morning Brief comes with the first session after it, not at midnight
+CLOSE_HOUR=$(hour_of 'Day close'); CLOSE_HOUR=${CLOSE_HOUR:-18} # from here, the agent asks once whether to close the day
+days="$root/logbook/day"
+# The marks of the day live outside the folder, one set per home: two homes on one computer do not share them.
+state="${XDG_STATE_HOME:-$HOME/.local/state}/nexus-home/day/$(printf '%s' "$root" | cksum | cut -d' ' -f1)"
+
+is_day() { case "$1" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md) return 0 ;; esac; return 1; }
+days_in() { for f in $(ls "$1" 2>/dev/null); do is_day "$f" && echo "${f%.md}"; done; }
+has() { [ -f "$days/$1.md" ] && grep -q "^## $2" "$days/$1.md"; }
+last_close() { for d in $(days_in "$days" | sort -r); do [ "$d" \> "$today" ] && continue; has "$d" 'Daily Wrap-up' && { echo "$d"; return; }; done; }
+# The last day before today with logbook entries: the one a missing Daily Wrap-up belongs to.
+last_active() { days_in "$root/logbook" | sort -r | awk -v t="$today" '$0 < t' | head -1; }
+missing_close() { local a c; a=$(last_active); c=$(last_close); [ -n "$a" ] && { [ -z "$c" ] || [ "$c" \< "$a" ]; } && echo "$a"; }
+epoch() { date -j -f %Y-%m-%d "$1" +%s 2>/dev/null || date -d "$1" +%s; } # macOS, then Linux
+monday() { local dow; dow=$(date -j -f %Y-%m-%d "$today" +%u 2>/dev/null || date -d "$today" +%u); date -j -v-"$((dow - 1))"d -f %Y-%m-%d "$today" +%Y-%m-%d 2>/dev/null || date -d "$today -$((dow - 1)) days" +%Y-%m-%d; }
+logbook_since() { # $1 first day, $2 last day: the entries, links cut short
+  for d in $(days_in "$root/logbook"); do [ "$d" \< "$1" ] && continue; [ "$d" \> "$2" ] && continue
+    echo "### $d"; grep '^- \*\*' "$root/logbook/$d.md" | sed -E 's/\]\([^)]*\)/]/g' | cut -c1-200; done
+}
+pending_open() { grep '^- \[ \]' "$root/logbook/pending.md" 2>/dev/null | sed -E 's/\]\([^)]*\)/]/g' | cut -c1-160; }
+
+# Saves the agent's text as the day's section, replacing an earlier one of the same name.
+save_section() {
+  local d=$1 name=$2 f="$days/$1.md"
+  [ -s "$save" ] || { echo "day: $save is empty or missing" >&2; exit 2; }
+  mkdir -p "$days" || exit 1
+  [ -f "$f" ] || printf '# Day: %s\n' "$d" > "$f"
+  awk -v n="## $name" 'index($0, n) == 1 {skip = 1; next} /^## / {skip = 0} !skip' "$f" > "$f.tmp" || exit 1
+  { cat "$f.tmp"; printf '\n## %s (%s)\n\n' "$name" "$hm"; cat "$save"; } > "$f" && rm -f "$f.tmp" || exit 1
+  echo "day: $name saved in logbook/day/$d.md"
+}
+
+board_part() {
+  local session app st since
+  session=$(jq -r 'to_entries[] | select(.value.home == true) | .value.board // empty' "$root/boards.json" 2>/dev/null | head -1)
+  [ -n "$session" ] || { echo "(no Home board in boards.json)"; return; }
+  [ -n "$agent" ] || { echo "(pass --agent <your id> to read the Home board)"; return; }
+  app=$(jq -r 'to_entries[] | select(.value.home == true) | .value.app // "https://board.nexusagents.co"' "$root/boards.json" | head -1)
+  st=$(bash "${NEXUS_BOARD_SKILL:-$root/skills/nexus-board}/scripts/nexus-board.sh" state "$session" --app "$app" --agent "$agent" 2>/dev/null) ||
+    { echo "(could not read the Home board: is the board page open, and did $agent join it?)"; return; }
+  since=$(($(epoch "$(monday)") * 1000))
+  jq -r --argjson since "$since" --arg today "$today" '
+    def last_state: [.comments[]? | select(.removed != true) | .text | select(test("^(Started|Paused|Waiting on [^:]+|Delivered):"))] | last // "";
+    def line: "- #\(.n) \(.title)" + (if .due then " · due \(.due)" + (if .due < $today then " (overdue)" else "" end) else "" end)
+      + (if (.votes | length) > 0 then " · votes \(.votes | length)" else "" end);
+    [.cards[] | select(.removed != true)] as $c
+    | "### In progress (doing)", ($c[] | select(any(.tags[]?; . == "doing")) | line + (last_state | gsub("\\s+"; " ") | .[0:240] | if . == "" then "" else "\n  " + . end)),
+      "### Backlog with a due date or votes", ($c[] | select((.tags | length) == 0 and (.due != null or (.votes | length) > 0)) | line),
+      "### Done this week", ($c[] | select(any(.tags[]?; . == "done") and (.changedAt // 0) >= $since) | line)' <<<"$st"
+}
+
+case "$cmd" in
+  status)
+    echo "today $today: Morning Brief $(has "$today" 'Morning Brief' && echo done || echo pending), Daily Wrap-up $(has "$today" 'Daily Wrap-up' && echo done || echo pending)"
+    c=$(last_close); echo "last Daily Wrap-up: ${c:-none}"; m=$(missing_close); [ -z "$m" ] || echo "missing Daily Wrap-up for $m" ;;
+  check) # the session hooks of Claude Code and Codex, and the optional morning-brief mod
+    sid=$( [ -t 0 ] || jq -r '.session_id // empty' 2>/dev/null || true); sid=${sid:-none}
+    mod=""; case $sid in mod-*) mod=1; sid=${sid#mod-} ;; esac # the mod asks as mod-<session>, to open the brief before the person types
+    hour=$((10#${hm%%:*}))
+    [ "$hour" -ge "$START_HOUR" ] || exit 0
+    mkdir -p "$state"; mark="$state/$today.offered" sent="$state/$today.submitted" asked="$state/$today.close-asked"
+    # The Morning Brief: once a day, in the first session after the day start; the mod opens it in that same session.
+    if ! has "$today" 'Morning Brief' && [ ! -e "$sent" ]; then
+      owner=$(cat "$mark" 2>/dev/null || true)
+      if [ -z "$owner" ] || { [ -n "$mod" ] && [ "$owner" = "$sid" ]; }; then
+        [ -z "$mod" ] || : > "$sent"
+        printf '%s' "$sid" > "$mark"
+        m=$(missing_close)
+        echo "Morning Brief pending for $today${m:+ (and no Daily Wrap-up for $m: do it first)}: follow skills/morning-brief/SKILL.md, after answering the person's message if it is urgent."
+        exit 0
+      fi
+    fi
+    [ -z "$mod" ] || exit 0 # the mod only opens the Morning Brief
+    # The Daily Wrap-up: after the day close, the agent asks once whether to close the day.
+    [ "$hour" -ge "$CLOSE_HOUR" ] || exit 0
+    has "$today" 'Daily Wrap-up' && exit 0
+    [ -e "$asked" ] && exit 0; : > "$asked"
+    echo "Daily Wrap-up: it is past $CLOSE_HOUR:00 and $today is not closed. After answering the person's message, ask once, in one line, whether to close the day now (skills/daily-wrap-up/SKILL.md); if not yet, do not ask again today." ;;
+  open)
+    if [ -n "$save" ]; then save_section "$today" 'Morning Brief'; exit 0; fi
+    mon=$(monday)
+    echo "# Morning Brief material, $today (week since $mon)"
+    m=$(missing_close) c=$(last_close); echo "Last Daily Wrap-up: ${c:-none}${m:+. MISSING for $m: run the Daily Wrap-up for $m first (home day close --date $m).}"
+    echo; echo "## Pending items (logbook/pending.md, open)"; pending_open
+    echo; echo "## Home board"; board_part
+    echo; echo "## Logbook of the week"; logbook_since "$mon" "$today" ;;
+  close)
+    d=${date_arg:-$today}
+    if [ -n "$save" ]; then save_section "$d" 'Daily Wrap-up'; exit 0; fi
+    c=$(last_close); since=${c:-$d}
+    echo "# Daily Wrap-up material for $d (since the last Daily Wrap-up: ${c:-none})"
+    echo; echo "## Logbook since $since"; logbook_since "$since" "$d"
+    echo; echo "## Meeting pages since $since (wiki/calls)"; ls "$root/wiki/calls" 2>/dev/null | awk -v s="$since" -v d="$d" '$0 >= s && substr($0,1,10) <= d'
+    meet=$(sed -n 's/^- Meetings folder: //p' "$root/WORKROOM.md" 2>/dev/null | head -1)
+    if [ -n "$meet" ] && [ -d "$meet" ]; then echo; echo "## Recordings changed since $since ($meet): each one needs a meeting page or is a test"
+      find "$meet" -mindepth 1 -maxdepth 1 -type d -newermt "$since" ! -newermt "$d 23:59:59" 2>/dev/null | sed "s|^$meet/||" | sort; fi
+    # shortcut: only Claude Code keeps its sessions by folder; Codex sessions are read from the logbook and the person.
+    proj="$HOME/.claude/projects/$(printf '%s' "$root" | sed 's|[/.]|-|g')"
+    if [ -d "$proj" ]; then echo; echo "## Claude Code sessions in this home changed since $since"; find "$proj" -maxdepth 1 -name '*.jsonl' -newermt "$since" ! -newermt "$d 23:59:59" 2>/dev/null | sort; fi
+    echo; echo "## Pending items (logbook/pending.md, open)"; pending_open
+    echo; echo "## Home board"; board_part ;;
+  *) echo "$usage" >&2; exit 2 ;;
+esac

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Doctor: home doctor checks the tools, the skill links, the skills, WORKROOM.md, boards.json and the age of the last board backup. It installs nothing and sends nothing out; exits 1 if something required is missing.
+set -uo pipefail
+root="${HOME_ROOT:?}"
+missing=0
+ok()   { printf 'ok    %s\n' "$1"; }
+warn() { printf 'warn  %s\n' "$1"; }
+miss() { printf 'miss  %s\n' "$1"; missing=1; }
+
+# Tools: what each one is for.
+tool() { if command -v "$1" >/dev/null 2>&1; then ok "$1"; else miss "$1: $2"; fi; }
+tool bash    "runs bin/home and the commands"
+tool curl    "the Nexus skills and bin/home skills update need it"
+tool jq      "the board and Grilling skills need it"
+node_reason="nexus-bridge, nexus-docs, nexus-canvas and agentic-grilling need Node.js 22 or later; the other home commands do not"
+if command -v node >/dev/null 2>&1; then
+  node_version=$(node --version 2>/dev/null || true)
+  node_major=${node_version#v}; node_major=${node_major%%.*}
+  if [[ $node_major =~ ^[0-9]+$ ]] && [ "$node_major" -ge 22 ]; then ok "node $node_version ($node_reason)"
+  else warn "node ${node_version:-unavailable}: $node_reason; use Node.js 22 for these skills"; fi
+else warn "node: $node_reason; use Node.js 22 for these skills"; fi
+tool unzip   "bin/home skills update needs it"
+tool python3 "bin/home check-links needs it"
+if command -v git >/dev/null 2>&1; then ok git; else warn "git: optional; without it the home keeps no history"; fi
+
+# The skill links that Claude Code (.claude) and Codex (.agents) read.
+for l in .claude/skills .agents/skills; do
+  if [ -L "$root/$l" ] && [ -d "$root/$l/" ]; then ok "$l"; else miss "$l: should be a link to ../skills; agents that read it will not see the skills"; fi
+done
+
+# The Nexus skills listed in the manifest, plus the skills of the home itself.
+skills=$(sed -n 's/.*"skill": *"\([^"]*\)".*/\1/p' "$root/nexus-home.json" 2>/dev/null)
+for s in $skills; do
+  if [ -f "$root/skills/$s/SKILL.md" ]; then ok "skill $s"; else miss "skill $s: run bin/home skills update $s"; fi
+done
+for s in home-board wiki-search wrap-up logbook home-cli; do
+  if [ -f "$root/skills/$s/SKILL.md" ]; then ok "skill $s"; else miss "skill $s: part of the blueprint; run bin/home update"; fi
+done
+
+# Written by the bootstrap.
+if [ -f "$root/BOOTSTRAP.md" ]; then warn "BOOTSTRAP.md: the setup is not finished; ask your agent to read it"; fi
+if [ -f "$root/WORKROOM.md" ]; then ok WORKROOM.md; else warn "WORKROOM.md: not written yet; ask your agent to read BOOTSTRAP.md"; fi
+if jq -e 'any(.[]; .home == true and (.board // "") != "")' "$root/boards.json" >/dev/null 2>&1; then ok "boards.json, with the Home board"
+else warn "boards.json: no Home board with a session yet; the bootstrap creates it"; fi
+if grep -qiE '^- *Directory: *https?://' "$root/WORKROOM.md" 2>/dev/null; then ok "Directory in WORKROOM.md (each agent checks its account with the nexus-directory-agent skill)"; fi
+
+# A new version of a file the person edited, left next to it by bin/home update.
+find "$root" -name '*.new' -not -path "$root/.git/*" 2>/dev/null | LC_ALL=C sort | while IFS= read -r f; do
+  warn "${f#"$root"/}: a new version from bin/home update of a file you edited; compare the two and keep what you want"
+done
+
+# The newest backup folder, backups/boards/<board>/<YYYY-MM-DD>.
+last=$(find "$root/backups/boards" -mindepth 2 -maxdepth 2 -type d 2>/dev/null | awk -F/ '{ print $NF "\t" $0 }' | LC_ALL=C sort | tail -1 | cut -f2-)
+if [ -z "$last" ]; then warn "board backup: none yet; run bin/home board-backup --agent <your id>"
+elif [ -n "$(find "$last" -prune -mtime +7)" ]; then warn "board backup: the last one (${last##*/}) is older than 7 days; run bin/home board-backup --agent <your id>"
+else ok "board backup ${last##*/}"; fi
+
+exit $missing

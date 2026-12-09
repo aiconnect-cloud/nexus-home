@@ -1,0 +1,7 @@
+{"check":"consultation","expected":{"items":[],"next_cursor":null}}
+{"check":"correlation-evidence","expected":{"newCycleCount":1,"checkpointPass":true}}
+{"check":"dry-run-purity","expected":{"httpRequests":0,"persistentWrites":0}}
+{"check":"role-boundary","expected":{"error":"capability_denied","httpRequests":0}}
+{"check":"own-webhook-secret","role":"agent","expected":{"secretInStdout":false,"secretFileMode":"0600","newGenerationOnRepeat":true}}
+{"check":"own-result-evidence","role":"agent","expected":{"joinedRequiresPersistedParticipation":true,"receiptIsNotAcceptance":true,"sessionKeyInPayload":false}}
+{"check":"own-contact-and-dry-run","role":"agent","expected":{"clearBody":null,"dryRunHttpRequests":0,"installsSchedule":false}}

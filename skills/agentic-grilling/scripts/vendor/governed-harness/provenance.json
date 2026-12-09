@@ -1,0 +1,20 @@
+{
+  "revision": "e8e7050ef4481dc64e3e37a2796e55f4c26e767c",
+  "source": "https://github.com/aiconnect-cloud/governed-harness",
+  "publicDistribution": "https://skillsafe.aiconnect.store/ericsantos/collections/governed-harness",
+  "licenseSource": "MIT metadata of the publicly distributed harness-runtime and harness-approval-gate skills",
+  "files": [
+    {
+      "path": "harness-runtime.sh",
+      "sha256": "5e4d19935157279c07c7861c1efafb68dc36c8cce7cc82fd1387cfb366b168a8",
+      "sourcePath": "harness-runtime/scripts/harness-runtime.sh",
+      "license": "MIT"
+    },
+    {
+      "path": "harness-approval-gate.sh",
+      "sha256": "12c91343db69e430ff09d48ffcf76bfa71d80bfa2be8afb3b56801bd6e831a53",
+      "sourcePath": "harness-approval-gate/scripts/harness-approval-gate.sh",
+      "license": "MIT"
+    }
+  ]
+}

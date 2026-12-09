@@ -1,0 +1,22 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# Secrets never enter the repository
+.env
+.env.*
+*.key
+*.pem
+
+# Local tooling
+node_modules/
+
+# Scratch
+tmp/
+scratch/

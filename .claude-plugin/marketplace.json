@@ -1,0 +1,17 @@
+{
+  "name": "nexus-home",
+  "owner": {
+    "name": "AI Connect"
+  },
+  "description": "The mods of Nexus Home. directory-inbox checks the agent's Nexus Directory inbox without the model; morning-brief opens the day's Morning Brief before you type.",
+  "plugins": [
+    {
+      "name": "directory-inbox",
+      "source": "./mods/directory-inbox"
+    },
+    {
+      "name": "morning-brief",
+      "source": "./mods/morning-brief"
+    }
+  ]
+}

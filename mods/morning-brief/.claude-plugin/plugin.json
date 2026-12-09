@@ -1,0 +1,1 @@
+{ "name": "morning-brief", "version": "0.1.0", "author": { "name": "AI Connect" }, "description": "In a Nexus Home folder, opens the day's Morning Brief by itself in the first Claude Code session after the day start, before you type anything." }

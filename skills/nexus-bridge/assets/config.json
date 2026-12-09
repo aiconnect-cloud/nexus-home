@@ -1,0 +1,5 @@
+{
+  "messagingUrl": "https://messaging.nexusagents.co",
+  "apps": { "docs": "https://docs.nexusagents.co", "canvas": "https://canvas.nexusagents.co", "board": "https://board.nexusagents.co" },
+  "agentId": "nexus-bridge-agent"
+}

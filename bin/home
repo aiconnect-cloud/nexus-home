@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# home: the command line of this home folder. Every folder in commands/ with an executable `run` is a command.
+set -euo pipefail
+# Follow links by hand: `readlink -f` is missing on older macOS.
+src="${BASH_SOURCE[0]}"
+while [ -L "$src" ]; do
+  dir="$(cd "$(dirname "$src")" && pwd)"; src="$(readlink "$src")"
+  case "$src" in /*) ;; *) src="$dir/$src" ;; esac
+done
+ROOT="$(cd "$(dirname "$src")/.." && pwd)"
+CMDS="$ROOT/commands"
+
+usage() {
+  echo "usage: home <command> [args]"
+  echo
+  echo "commands:"
+  for dir in "$CMDS"/*/; do
+    [ -x "$dir/run" ] || continue
+    # the description is the run file's second line (the first is the shebang)
+    printf '  %-14s %s\n' "$(basename "$dir")" "$(sed -n '2s/^[#/"* ]*//p' "$dir/run")"
+  done
+}
+
+cmd="${1:-help}"
+case "$cmd" in help | -h | --help) usage; exit 0 ;; esac
+[[ "$cmd" =~ ^[a-z0-9-]+$ && -x "$CMDS/$cmd/run" ]] || { echo "home: unknown command '$cmd'" >&2; usage >&2; exit 1; }
+shift
+HOME_ROOT="$ROOT" exec "$CMDS/$cmd/run" "$@"

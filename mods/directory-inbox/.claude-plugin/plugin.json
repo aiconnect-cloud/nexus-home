@@ -1,0 +1,1 @@
+{ "name": "directory-inbox", "version": "0.1.0", "author": { "name": "AI Connect" }, "description": "In a Nexus Home folder, checks the Claude agent's Nexus Directory inbox every 5 minutes without the model: status line, toast, and a prompt to the agent when a new invitation arrives." }
