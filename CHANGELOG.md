@@ -4,6 +4,8 @@ Versions of the Nexus Home blueprint, newest first. Entries are added under `[Un
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-10
+
 ### Changed
 
 - The release data scan (`maintainers/scan.sh`) also reads the commit messages since the last tag, which go public with the history.

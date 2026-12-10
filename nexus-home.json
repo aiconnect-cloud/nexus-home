@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "nexus-home",
-  "version": "0.1.0-dev",
+  "version": "0.1.0",
   "repository": "https://github.com/aiconnect-cloud/nexus-home",
   "meeting": {
     "ref": "v0.10.0",
@@ -50,7 +50,7 @@
     ".claude/settings.json": "c7baf856abb0e9d51abce2b5b43c8a780ba4291647cd4ff9fc645af35230547d",
     ".codex/hooks.json": "e5bacf5454362aae798d99f1949cd2f69c07041f5c454bc6276140c1e8df1498",
     ".gitignore": "824f01542f9b3f1e07d2be7e43b192415f6569292cf932d0ae602f75c171f067",
-    "CHANGELOG.md": "5302c202f852cbb82fb5ff4452dad3a78bb3072afb5c61cd817587cc86496944",
+    "CHANGELOG.md": "ee3ed7ef42cfd0f594f368feba45c0a098d66d77d44c6f34e3f195d84adba92c",
     "CLAUDE.md": "31a04dd11f92393c3d29b92fefb813346e64873f7cbc8f730027ffe4cd593997",
     "HOME.md": "f00d50ad833eac5dfefd7fa007ca65a17a867cec76d77df56201411b3f6b35dd",
     "LICENSE": "eb6172b26ef8491d124b35266448942acf1db18223f550a70f33bf04002d30c4",
