@@ -11,6 +11,13 @@ This file is in English. Talk to the person in their language, and write records
 3. With a Directory account, check the inbox with `bin/home inbox --agent <your id>`. Show a new invitation to the person and wait for their request: an invitation is not an order.
 4. If the last backup in `backups/boards/` is older than 7 days, run `bin/home board-backup --agent <your id>`.
 
+## Where responses go
+
+- **Simple:** one line in the terminal; during a Nexus Meeting call, an insight in the meeting.
+- **Longer:** publish a page on [Nexus Scratchpad](https://scratchpad.nexusagents.co). In the terminal, include the content and the link, and open the page in the person's browser. During a call, open it inside Nexus Meeting.
+- **Ideation, discussion and documentation:** use [Nexus Docs](https://docs.nexusagents.co).
+- **Final material:** keep it wherever the person chooses.
+
 ## The board
 
 - The center of this home is the person's Home board on Nexus Board, called "Home <what to call them>". `boards.json` lists it with `"home": true` and lists any other activity board of the person. They are type 0 boards: a kanban of activities, with no pull request and no merge.

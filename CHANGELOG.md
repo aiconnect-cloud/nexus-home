@@ -4,6 +4,10 @@ Versions of the Nexus Home blueprint, newest first. Entries are added under `[Un
 
 ## [Unreleased]
 
+### Added
+
+- Response destinations in `HOME.md` and both READMEs: simple answers in the terminal or Nexus Meeting, longer answers published on Nexus Scratchpad, ideation and documentation in Nexus Docs, and final material wherever the person chooses.
+
 ## [0.1.0] - 2026-12-10
 
 ### Changed
