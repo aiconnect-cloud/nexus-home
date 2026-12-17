@@ -40,6 +40,13 @@ Depois, peça ao agente que leia o `BOOTSTRAP.md`. Ele faz poucas perguntas, uma
 - **Uma linha de comando pequena.** O `bin/home`, com alguns comandos e uma pasta onde você cria os seus.
 - **Backup semanal do board.** O board vive na sessão do seu navegador e some depois de 30 dias sem atividade. O backup guarda os cards na pasta, e o agente consegue recriá-los num board novo.
 
+## Onde vão as respostas do seu agente
+
+- **Simples:** uma linha no terminal; durante uma call do Nexus Meeting, um insight na reunião.
+- **Maior:** uma página que o agente publica no [Nexus Scratchpad](https://scratchpad.nexusagents.co). No terminal, você recebe o conteúdo e o link, com a página aberta no navegador. Durante uma call, a página abre dentro do Nexus Meeting.
+- **Ideação, discussão e documentação:** [Nexus Docs](https://docs.nexusagents.co).
+- **Definitivo:** onde você decidir guardar.
+
 ## Seu dia: Morning Brief e Daily Wrap-up
 
 O seu agente abre e fecha o dia de trabalho com você: cada manhã começa com as três coisas que importam, e cada dia termina com o board em dia.

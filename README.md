@@ -40,6 +40,13 @@ Then ask your agent to read `BOOTSTRAP.md`. It asks a few questions, one at a ti
 - **A small command line.** `bin/home` with a few commands, and a folder where you add your own.
 - **A weekly board backup.** The board lives in your browser session and disappears after 30 days without activity. The backup keeps the cards in the folder, and the agent can restore them on a new board.
 
+## Where your agent's responses go
+
+- **Simple:** one line in the terminal; during a Nexus Meeting call, an insight in the meeting.
+- **Longer:** a page the agent publishes on [Nexus Scratchpad](https://scratchpad.nexusagents.co). In the terminal, you get the content and the link, with the page open in your browser. During a call, the page opens inside Nexus Meeting.
+- **Ideation, discussion and documentation:** [Nexus Docs](https://docs.nexusagents.co).
+- **Final material:** wherever you choose to keep it.
+
 ## Your day: Morning Brief and Daily Wrap-up
 
 Your agent opens and closes your working day with you, so you start each morning knowing the three things that matter and end each day with the board up to date.
