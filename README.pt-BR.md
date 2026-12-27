@@ -64,6 +64,8 @@ Ele vem uma vez por dia: as outras sessões do dia ficam quietas. Se você virar
 
 **Onde fica o registro.** Cada dia tem uma página, `logbook/day/<data>.md`, com o Morning Brief e o Daily Wrap-up dele. É por essa página que o agente sabe que o brief de hoje já foi dado.
 
+**Eventos, para o que deve acontecer sozinho.** Ponha um programa pequeno em `events/morning-brief/`, `events/call-wrap-up/` ou `events/daily-wrap-up/`, e o home o roda quando aquele momento é salvo: um backup, um download, uma sincronização. Você só fica sabendo na primeira vez e quando ele falha. Peça um ao seu agente ou leia [docs/day-events.md](docs/day-events.md) (em inglês).
+
 **Os seus horários.** Escreva em `## Home`, no `WORKROOM.md`, por exemplo `- Day start: 09:00` e `- Day close: 19:00`. Sem eles, valem 8h e 18h.
 
 **A função de cada peça.**
@@ -87,6 +89,8 @@ Ele vem uma vez por dia: as outras sessões do dia ficam quietas. Se você virar
 | `.claude/settings.json`, `.codex/hooks.json` | Os hooks de sessão que trazem o Morning Brief e oferecem o Daily Wrap-up. As suas configurações do Claude Code vão em `.claude/settings.local.json`. |
 | `bin/home`, `commands/` | A linha de comando. Cada pasta em `commands/` com um arquivo `run` é um comando. |
 | `skills/` | As skills Nexus e as skills do próprio home. `.claude/skills` e `.agents/skills` apontam para cá. |
+| `events/` | Os seus eventos do dia: programas que rodam no Morning Brief, depois de uma call ou no Daily Wrap-up. Vem vazia, e a atualização nunca mexe nela. |
+| `docs/` | Documentação avançada, em inglês. |
 | `wiki/`, `INDEX.md`, `TEMPLATE.md` | A wiki, o índice dela e o molde das páginas. |
 | `raw/` | As fontes de onde a wiki é escrita: sumários de reunião e de conversas de trabalho. Nunca editadas. |
 | `logbook/` | As pendências e, se você mantiver, o registro do que você e o seu agente fizeram. |
@@ -102,6 +106,7 @@ O bootstrap escreve mais três arquivos, que são seus: `WORKROOM.md` (quem voc�
 | `bin/home help` | Lista os comandos, inclusive os seus. |
 | `bin/home doctor` | Confere as ferramentas, os links das skills, a conta no Directory, o board e a idade do último backup. Não instala nada. |
 | `bin/home day` | O Morning Brief e o Daily Wrap-up: o material que o agente lê, a página do dia e a hora de falar (veja "Seu dia" acima). |
+| `bin/home events` | O último resultado de cada evento do dia; `run <momento>` roda os de um momento. |
 | `bin/home log` | Acrescenta uma linha ao diário de bordo ou mostra um dia. |
 | `bin/home inbox` | Mostra os convites novos do Directory, uma vez cada; o `--notify` é para uma tarefa agendada. No Claude Code, o mod `directory-inbox` roda o comando a cada 5 minutos. |
 | `bin/home board-backup` | Salva os seus boards em `backups/boards/`: o estado completo e um resumo legível dos cards. |

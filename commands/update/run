@@ -27,7 +27,7 @@ new="$tmp/new"; nm="$new/nexus-home.json"
 jq -e '(.files | type) == "object" and (.version | type) == "string"' "$nm" >/dev/null 2>&1 || fail "the download has no valid nexus-home.json"
 
 # Never touched: the person's files, the seeds, the blueprint-only files and the Nexus skills, by both manifests.
-protected=$(printf '%s\n' nexus-home.json WORKROOM.md boards.json agents/ AGENTS.md INDEX.md wiki/ raw/ logbook/ backups/
+protected=$(printf '%s\n' nexus-home.json WORKROOM.md boards.json agents/ AGENTS.md INDEX.md wiki/ raw/ logbook/ backups/ events/
   jq -r '(.seeds // [])[], (.blueprintOnly // [])[], ((.skills // [])[].skill | "skills/" + . + "/")' "$m" "$nm")
 is_protected() {
   local q

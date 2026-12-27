@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Events: home events shows the last result of each day event; home events run <morning-brief|call-wrap-up|daily-wrap-up> [--retry] runs the programs in events/<moment>/ and prints what failed (docs/day-events.md).
+set -euo pipefail
+usage="usage: home events [status] | run <morning-brief|call-wrap-up|daily-wrap-up> [--date YYYY-MM-DD] [--retry]"
+root="${HOME_ROOT:?}"
+state="$root/tmp/events"
+now=${HOME_DAY_NOW:-$(date '+%Y-%m-%dT%H:%M')} # HOME_DAY_NOW and HOME_EVENT_LIMIT only for the self-check
+limit=${HOME_EVENT_LIMIT:-60} # an agent's shell waits about two minutes for a command
+
+events_of() { # $1 moment: the names of its events
+  local f n
+  for f in "$root/events/$1"/*; do
+    n=${f##*/}
+    [[ $n =~ ^[a-z0-9-]+$ && -f $f && -x $f ]] && echo "$n"
+  done
+  return 0
+}
+
+# <name>.result has one line, "<date of the moment> <time> <exit code, or late>"; <name>.ok has when it last worked.
+say_failure() { # $1 moment/name, $2 exit code or late
+  local why="exit $2" last
+  [ "$2" != late ] || why="stopped after $limit s"
+  last=$(grep -v '^[[:space:]]*$' "$state/$1.log" 2>/dev/null | tail -1 | tr -d '\000-\037' | cut -c1-200 || true)
+  echo "FAILED ($why)${last:+: $last}"
+}
+
+run_one() { # $1 moment, $2 name; runs in a subshell of its own
+  local out="$state/$1/$2" code=0 pid dog
+  rm -f "$out.late"
+  set -m # a process group per event, so that the limit also stops what the event started
+  (cd "$root" && HOME_ROOT="$root" HOME_EVENT_MOMENT="$1" HOME_EVENT_DATE="$date" HOME_EVENT_LAST_OK="$(cat "$out.ok" 2>/dev/null || true)" \
+    PATH="$root/bin:$PATH" exec "$root/events/$1/$2") > "$out.log" 2>&1 < /dev/null &
+  pid=$!
+  (sleep "$limit"; : > "$out.late"; kill -TERM -- "-$pid"; sleep 2; kill -KILL -- "-$pid") > /dev/null 2>&1 < /dev/null &
+  dog=$!
+  wait "$pid" 2>/dev/null || code=$?
+  kill -TERM -- "-$dog" 2>/dev/null || true
+  if [ -e "$out.late" ]; then
+    kill -KILL -- "-$pid" 2>/dev/null || true
+    [ "$code" = 0 ] || code=late
+    rm -f "$out.late"
+  fi
+  [ "$code" != 0 ] || echo "$now" > "$out.ok"
+  echo "$date ${now#*T} $code" > "$out.result"
+}
+
+cmd=${1:-status}; shift || true
+case "$cmd" in
+  run)
+    moment=${1:-}; shift || true
+    [[ $moment =~ ^(morning-brief|call-wrap-up|daily-wrap-up)$ ]] || { echo "$usage" >&2; exit 2; }
+    date=${now%%T*} retry=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --date) date=${2:-}; [[ $date =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "$usage" >&2; exit 2; }; shift 2 ;;
+        --retry) retry=1; shift ;;
+        *) echo "$usage" >&2; exit 2 ;;
+      esac
+    done
+    ran="" first=" "
+    for n in $(events_of "$moment"); do
+      was="" code=""
+      if [ -f "$state/$moment/$n.result" ]; then read -r was _ code < "$state/$moment/$n.result" || true; else first="$first$n "; fi
+      # The start and the close of a day happen once; a call wrap-up happens after every call.
+      if [ "$was" = "$date" ]; then
+        if [ -n "$retry" ]; then [ "$code" != 0 ] || continue
+        elif [ "$moment" != call-wrap-up ]; then continue; fi
+      fi
+      (umask 077; mkdir -p "$state/$moment")
+      (umask 077; run_one "$moment" "$n") &
+      ran="$ran $n"
+    done
+    wait
+    for n in $ran; do
+      read -r _ _ code < "$state/$moment/$n.result"
+      if [ "$code" != 0 ]; then echo "events: $moment/$n $(say_failure "$moment/$n" "$code")"
+      elif [[ $first == *" $n "* ]]; then echo "events: $moment/$n ran for the first time, and it worked"; fi
+    done ;;
+  status)
+    for moment in morning-brief call-wrap-up daily-wrap-up; do
+      for n in $(events_of "$moment"); do
+        id="$moment/$n"
+        [ -f "$state/$id.result" ] || { echo "$id: never ran"; continue; }
+        read -r was at code < "$state/$id.result"
+        if [ "$code" = 0 ]; then echo "$id: ok, $was $at"
+        else echo "$id: $(say_failure "$id" "$code"), $was $at (log: tmp/events/$id.log)"; fi
+      done
+    done ;;
+  *) echo "$usage" >&2; exit 2 ;;
+esac

@@ -14,7 +14,7 @@ The Daily Wrap-up closes the day. The person asks for it ("close the day", or `/
 3. Read the sessions the logbook does not cover, and note what was done and what is still open.
 4. Update `logbook/pending.md`: `[x]` on what was done, a new line for what is left. A new item follows `HOME.md` ("Pending items"): suggest a comment on a card, a new card or leaving it open, and with the cards preference `ask` in `WORKROOM.md`, ask before you create a card.
 5. Update the Home board with the `home-board` skill: a card in `doing` that stopped gets `Paused:`, and a finished one gets `Delivered:` and the `done` tag.
-6. Write the wrap-up in the person's language, short: what was done today and what is left for tomorrow. Save it with `bin/home day close [--date <date>] --save <file>`, which writes the `## Daily Wrap-up` section of `logbook/day/<date>.md`.
+6. Write the wrap-up in the person's language, short: what was done today and what is left for tomorrow. Save it with `bin/home day close [--date <date>] --save <file>`, which writes the `## Daily Wrap-up` section of `logbook/day/<date>.md`. The save also runs the events of the close ([docs/day-events.md](../../docs/day-events.md)) and can take up to a minute: wait for it. Each `events:` line it prints becomes one line at the end of the wrap-up; save again.
 7. With version control on, commit `logbook/` and whatever else changed.
 
 ## Rules

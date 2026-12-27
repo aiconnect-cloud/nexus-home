@@ -6,6 +6,7 @@ Versions of the Nexus Home blueprint, newest first. Entries are added under `[Un
 
 ### Added
 
+- Day events: a program in `events/morning-brief/`, `events/call-wrap-up/` or `events/daily-wrap-up/` runs when that moment is saved, and only a failure or a first run gets a line. New command `bin/home events`, new page `docs/day-events.md`, and `bin/home update` never touches `events/`.
 - Response destinations in `HOME.md` and both READMEs: simple answers in the terminal or Nexus Meeting, longer answers published on Nexus Scratchpad, ideation and documentation in Nexus Docs, and final material wherever the person chooses.
 
 ## [0.1.0] - 2026-12-10

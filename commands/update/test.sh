@@ -29,12 +29,13 @@ put "$v/MEETING.md" edited; check "manifest: refuses an edited MEETING.md" '! (c
 
 # The person's home: version 1 after the bootstrap, with the person's own files and edits.
 h=$T/home; mkdir "$h"; (cd "$v" && tar --exclude .git -cf - .) | (cd "$h" && tar -xf -); rm -rf "$h/BOOTSTRAP.md" "$h/maintainers"
-put "$h/WORKROOM.md" workroom; put "$h/boards.json" '{}'; put "$h/agents/claude-ana.md" agent; put "$h/commands/mine/run" mine
+put "$h/WORKROOM.md" workroom; put "$h/boards.json" '{}'; put "$h/agents/claude-ana.md" agent; put "$h/commands/mine/run" mine; put "$h/events/morning-brief/x" "my event"
 put "$h/HOME.md" "home v1, with a rule of mine"; put "$h/gone-edited.md" "mine now"
 
 # Version 2: changes to blueprint files, seeds and blueprint-only files, a new command, two files dropped, a newer skill.
 w=$T/nexus-home-2; mkdir "$w"; (cd "$v" && tar --exclude .git -cf - .) | (cd "$w" && tar -xf -)
 for f in HOME.md CLAUDE.md commands/foo/run AGENTS.md INDEX.md wiki/a.md BOOTSTRAP.md; do put "$w/$f" "$f v2"; done
+put "$w/events/morning-brief/x" "event v2"; put "$w/events/morning-brief/new" "event v2" # a version that lists events, by mistake or not
 put "$w/commands/bar/run" "#!/bin/sh"; chmod +x "$w/commands/bar/run"; rm "$w/gone.md" "$w/gone-edited.md"
 sed -i.bak 's/1.0.0/1.1.0/' "$w/skills/nexus-x/SKILL.md" && rm "$w/skills/nexus-x/SKILL.md.bak"
 jq '.version = "0.2.0"' "$w/nexus-home.json" > "$w/m" && mv "$w/m" "$w/nexus-home.json"; manifest "$w"
@@ -53,6 +54,7 @@ check "adds a new blueprint file, executable" '[ -x "$h/commands/bar/run" ]'
 check "keeps an edited file and saves the new one as .new" '[ "$(cat "$h/HOME.md")" = "home v1, with a rule of mine" ] && [ "$(cat "$h/HOME.md.new")" = "HOME.md v2" ] && echo "$out" | grep -q "kept HOME.md (edited here); the new version is HOME.md.new"'
 check "removes a dropped untouched file, keeps a dropped edited one" '[ ! -e "$h/gone.md" ] && [ "$(cat "$h/gone-edited.md")" = "mine now" ]'
 check "never touches seeds or the person's files" '[ "$(cat "$h/AGENTS.md")" = "agents v1" ] && [ "$(cat "$h/INDEX.md")" = "index v1" ] && [ "$(cat "$h/wiki/a.md")" = "page v1" ] && [ "$(cat "$h/WORKROOM.md")" = workroom ] && [ -f "$h/boards.json" ] && [ -f "$h/agents/claude-ana.md" ] && [ -f "$h/commands/mine/run" ]'
+check "never adds or replaces a day event" '[ "$(jq -r ".files | has(\"events/morning-brief/new\")" "$w/nexus-home.json")" = true ] && [ "$(cat "$h/events/morning-brief/x")" = "my event" ] && [ ! -e "$h/events/morning-brief/new" ] && [ ! -e "$h/events/morning-brief/x.new" ]'
 check "does not bring back blueprint-only files" '[ ! -e "$h/BOOTSTRAP.md" ] && [ ! -e "$h/maintainers" ]'
 check "leaves the Nexus skills to bin/home skills update" 'grep -q "1.0.0" "$h/skills/nexus-x/SKILL.md" && echo "$out" | grep -q "nexus-x 1.0.0 -> 1.1.0; run: bin/home skills update"'
 check "records the new manifest and says which version became which" '[ "$(jq -r .version "$h/nexus-home.json")" = 0.2.0 ] && echo "$out" | grep -q "nexus-home 0.1.0 -> 0.2.0"'

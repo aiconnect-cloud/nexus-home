@@ -84,6 +84,10 @@ bin/home check-links
 
 Fix every broken link you introduced. If the person keeps the home under git (`WORKROOM.md`), commit the files you wrote (`raw/`, `wiki/`, `INDEX.md`, `logbook/pending.md`) with a short message in their language, and push only to a private remote. Never force.
 
+## 7. Events
+
+Run `bin/home events run call-wrap-up` ([docs/day-events.md](../../docs/day-events.md)) and wait for it, up to a minute. Tell the person each `events:` line it prints, with what to do. No line means there is nothing to say.
+
 ## Content rules
 
 - The source is only the summaries (and the transcript, when in doubt). Do not invent a decision, owner, deadline, number or status. A suggestion stays a suggestion.

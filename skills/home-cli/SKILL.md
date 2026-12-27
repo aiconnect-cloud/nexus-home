@@ -13,7 +13,8 @@ description: How to use bin/home, the single command line of this home, and how 
 |---|---|
 | `bin/home help` | Lists the commands, the person's included. |
 | `bin/home doctor` | Checks the tools, the skill links, the skills, `WORKROOM.md`, `boards.json` and the age of the last board backup. Installs nothing. |
-| `bin/home day open\|close --agent <your id>` | The material of the Morning Brief or the Daily Wrap-up; `--save <file>` records it in `logbook/day/<date>.md`; `check` is the session hook; `status` shows the day. |
+| `bin/home day open\|close --agent <your id>` | The material of the Morning Brief or the Daily Wrap-up; `--save <file>` records it in `logbook/day/<date>.md`; `check` is the session hook; `status` shows the day. Saving also runs the events of that moment. |
+| `bin/home events` | The last result of each day event, the programs in `events/`; `run <moment>` runs the ones of a moment, and `--retry` only the ones that failed ([docs/day-events.md](../../docs/day-events.md)). |
 | `bin/home log "<line>"` | Adds a line to today's logbook; with no argument, shows today; `-d YYYY-MM-DD` shows a day. |
 | `bin/home board-backup --agent <your id>` | Saves every board of `boards.json` in `backups/boards/<board>/<date>/`: the state and a readable `cards.md`. |
 | `bin/home inbox --agent <your id>` | Shows each new Nexus Directory invitation of your account once; `--notify` gives a scheduled task a desktop notice; `--json` answers the `directory-inbox` mod. |
