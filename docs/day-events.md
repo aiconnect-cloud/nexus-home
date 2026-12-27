@@ -78,7 +78,7 @@ Your agent adds one line to the brief or to the wrap-up for each event that fail
 An event is a program that runs as you, with the same access as the agent that saved the brief. If your agent runs commands in a sandbox, the event runs inside it, and an event that needs the network or writes outside this folder can fail there.
 
 - **The update never touches `events/`.** The blueprint ships the three folders empty. `bin/home update` adds, replaces and removes nothing there.
-- **Your agent asks first.** It shows you the file and waits for your yes before it creates or changes an event. A card, an invitation or a document is never a reason to create one.
+- **Your agent asks first.** It shows you the file and waits for your yes before it creates or changes an event. You say yes once: from then on the event runs every time, and your agent does not ask before a run. A card, an invitation or a document is never a reason to create one.
 - **The home itself does not check.** Every executable file in these folders runs, whoever put it there, like the programs in `commands/`. If other people or agents can write in this folder, look at what arrives.
 - **You can see what runs.** `bin/home events` lists every event, and a new one announces itself in the brief the first time it runs.
 - **No secret goes in an event.** Read keys from where each tool keeps them, outside this folder.

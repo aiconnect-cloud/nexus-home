@@ -4,6 +4,10 @@ Versions of the Nexus Home blueprint, newest first. Entries are added under `[Un
 
 ## [Unreleased]
 
+### Changed
+
+- Day events: `HOME.md` and `docs/day-events.md` now say that the person approves an event once, when it is created or changed, and that it then runs every time without another question.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added
