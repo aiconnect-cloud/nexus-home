@@ -16,7 +16,7 @@ The Morning Brief opens the day: what the person should focus on today, and what
    - **The next one.** What comes in when one of the three is done.
    - **Done this week.** A short recap from the logbook and the cards delivered, so the person can say "that was not done, this is missing".
    - **Adjust?** One line inviting corrections.
-4. Show the brief. Write it to a temporary file and save it with `bin/home day open --save <file>`: it goes to `logbook/day/<date>.md`, under `## Morning Brief`. With the section saved, the hook stays quiet for the day.
+4. Show the brief. Write it to a temporary file and save it with `bin/home day open --save <file>`: it goes to `logbook/day/<date>.md`, under `## Morning Brief`. With the section saved, the hook stays quiet for the day. The save also runs the morning events ([docs/day-events.md](../../docs/day-events.md)) and can take up to a minute: wait for it. Each `events:` line it prints becomes one line at the end of the brief, with what to do; save again. No line means there is nothing to say.
 5. When the person adjusts: what they say is done becomes `[x]` in `logbook/pending.md` and, for a Home board card, `Delivered:` and the `done` tag (the `home-board` skill). What they say is missing goes back as a pending item. Then save the corrected brief with the same `--save`, which replaces the section.
 6. With version control on, commit `logbook/`.
 

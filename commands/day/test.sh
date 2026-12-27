@@ -45,6 +45,13 @@ E="$T/empty"; mkdir -p "$E"
 empty() { HOME_ROOT="$E" XDG_STATE_HOME="$T/state-e" HOME_DAY_NOW=2026-12-08T09:00 /bin/bash "$H/commands/day/run" "$@" 2>&1; }
 ok "empty home: status answers" '[[ $(empty status) == *"Morning Brief pending"* ]]'
 ok "empty home: the hook speaks, with no missing wrap-up" '[[ $(echo "{}" | empty check) == "Morning Brief pending for 2026-12-08: "* ]]'
+for m in morning-brief daily-wrap-up; do mkdir -p "$T/root/events/$m"; printf '#!/bin/sh\necho "$HOME_EVENT_DATE" >> "%s/%s"\necho "Do this"; exit 1\n' "$T" "$m" > "$T/root/events/$m/x"; chmod +x "$T/root/events/$m/x"; done
+echo "Text" > "$T/ev.md"
+out=$(day 2026-12-10T09:00 open --save "$T/ev.md"; echo "rc $?")
+ok "saving the brief runs its events, and a failed one does not fail the save" '[[ $out == *"saved in logbook/day/2026-12-10.md"*"events: morning-brief/x FAILED (exit 1): Do this"*"rc 0" ]] && [ ! -e "$T/daily-wrap-up" ]'
+ok "saving the brief again runs nothing" '[[ $(day 2026-12-10T09:05 open --save "$T/ev.md") != *events* ]] && [ "$(cat "$T/morning-brief")" = 2026-12-10 ]'
+day 2026-12-10T09:10 close --date 2026-12-09 --save "$T/ev.md" >/dev/null
+ok "saving a late wrap-up runs its events with the date of that day" '[ "$(cat "$T/daily-wrap-up")" = 2026-12-09 ]'
 ok "empty home: open has every section and says there is no board" '[[ $(empty open --agent x) == *"## Pending items"*"no Home board"*"## Logbook"* ]]'
 ok "empty home: close answers" '[[ $(empty close) == *"Daily Wrap-up material for 2026-12-08"* ]]'
 echo "First brief" > "$T/e.md"

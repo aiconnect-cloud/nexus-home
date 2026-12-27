@@ -38,6 +38,9 @@ logbook_since() { # $1 first day, $2 last day: the entries, links cut short
 }
 pending_open() { grep '^- \[ \]' "$root/logbook/pending.md" 2>/dev/null | sed -E 's/\]\([^)]*\)/]/g' | cut -c1-160; }
 
+# The events of the moment run when its text is saved (docs/day-events.md); a failed one never fails the save.
+run_events() { HOME_ROOT="$root" "$(dirname "$0")/../events/run" run "$1" --date "$2" || true; }
+
 # Saves the agent's text as the day's section, replacing an earlier one of the same name.
 save_section() {
   local d=$1 name=$2 f="$days/$1.md"
@@ -96,7 +99,7 @@ case "$cmd" in
     [ -e "$asked" ] && exit 0; : > "$asked"
     echo "Daily Wrap-up: it is past $CLOSE_HOUR:00 and $today is not closed. After answering the person's message, ask once, in one line, whether to close the day now (skills/daily-wrap-up/SKILL.md); if not yet, do not ask again today." ;;
   open)
-    if [ -n "$save" ]; then save_section "$today" 'Morning Brief'; exit 0; fi
+    if [ -n "$save" ]; then save_section "$today" 'Morning Brief'; run_events morning-brief "$today"; exit 0; fi
     mon=$(monday)
     echo "# Morning Brief material, $today (week since $mon)"
     m=$(missing_close) c=$(last_close); echo "Last Daily Wrap-up: ${c:-none}${m:+. MISSING for $m: run the Daily Wrap-up for $m first (home day close --date $m).}"
@@ -105,7 +108,7 @@ case "$cmd" in
     echo; echo "## Logbook of the week"; logbook_since "$mon" "$today" ;;
   close)
     d=${date_arg:-$today}
-    if [ -n "$save" ]; then save_section "$d" 'Daily Wrap-up'; exit 0; fi
+    if [ -n "$save" ]; then save_section "$d" 'Daily Wrap-up'; run_events daily-wrap-up "$d"; exit 0; fi
     c=$(last_close); since=${c:-$d}
     echo "# Daily Wrap-up material for $d (since the last Daily Wrap-up: ${c:-none})"
     echo; echo "## Logbook since $since"; logbook_since "$since" "$d"

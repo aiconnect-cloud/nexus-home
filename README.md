@@ -64,6 +64,8 @@ It comes once a day: other sessions that day stay quiet. If you work through the
 
 **Where it is kept.** Each day has a page, `logbook/day/<date>.md`, with its Morning Brief and its Daily Wrap-up. That page is also how the agent knows the brief was already given today.
 
+**Events, for what should happen by itself.** Put a small program in `events/morning-brief/`, `events/call-wrap-up/` or `events/daily-wrap-up/` and the home runs it when that moment is saved, with no AI model involved: a backup, a download, a sync. You hear about it the first time and when it fails. Ask your agent for one, or read [docs/day-events.md](docs/day-events.md).
+
 **Your hours.** Write them under `## Home` in `WORKROOM.md`, for example `- Day start: 09:00` and `- Day close: 19:00`. Without them, 08:00 and 18:00.
 
 **What each piece does.**
@@ -87,6 +89,8 @@ It comes once a day: other sessions that day stay quiet. If you work through the
 | `.claude/settings.json`, `.codex/hooks.json` | The session hooks that bring the Morning Brief and offer the Daily Wrap-up. Your own Claude Code settings go in `.claude/settings.local.json`. |
 | `bin/home`, `commands/` | The command line. Each folder in `commands/` with a `run` file is a command. |
 | `skills/` | The Nexus skills and the skills of the home itself. `.claude/skills` and `.agents/skills` point here. |
+| `events/` | Your day events: programs that run at the Morning Brief, after a call or at the Daily Wrap-up. It ships empty, and the update never touches it. |
+| `docs/` | Advanced documentation. |
 | `wiki/`, `INDEX.md`, `TEMPLATE.md` | The wiki, its index and the page template. |
 | `raw/` | Sources the wiki is written from: meeting summaries and the summaries of working conversations. Never edited. |
 | `logbook/` | The pending items and, if you keep it, a log of what you and your agent did. |
@@ -102,6 +106,7 @@ The bootstrap writes three more files that belong to you: `WORKROOM.md` (who you
 | `bin/home help` | Lists the commands, yours included. |
 | `bin/home doctor` | Checks the tools, the skill links, the Directory account, the board and the age of the last backup. Installs nothing. |
 | `bin/home day` | The Morning Brief and the Daily Wrap-up: the material the agent reads, the day's page and when to speak (see "Your day" above). |
+| `bin/home events` | The last result of each day event; `run <moment>` runs the ones of a moment. |
 | `bin/home log` | Adds a line to the logbook, or shows a day. |
 | `bin/home inbox` | Shows new Directory invitations, once each; `--notify` is for a scheduled task. In Claude Code, the `directory-inbox` mod runs it every 5 minutes. |
 | `bin/home board-backup` | Saves your boards in `backups/boards/`: the full state and a readable summary of the cards. |
