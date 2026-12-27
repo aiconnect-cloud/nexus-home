@@ -64,7 +64,7 @@ Ele vem uma vez por dia: as outras sessões do dia ficam quietas. Se você virar
 
 **Onde fica o registro.** Cada dia tem uma página, `logbook/day/<data>.md`, com o Morning Brief e o Daily Wrap-up dele. É por essa página que o agente sabe que o brief de hoje já foi dado.
 
-**Eventos, para o que deve acontecer sozinho.** Ponha um programa pequeno em `events/morning-brief/`, `events/call-wrap-up/` ou `events/daily-wrap-up/`, e o home o roda quando aquele momento é salvo: um backup, um download, uma sincronização. Você só fica sabendo na primeira vez e quando ele falha. Peça um ao seu agente ou leia [docs/day-events.md](docs/day-events.md) (em inglês).
+**Eventos, para o que deve acontecer sozinho.** Ponha um programa pequeno em `events/morning-brief/`, `events/call-wrap-up/` ou `events/daily-wrap-up/`, e o home o roda quando aquele momento é salvo, sem modelo de IA no meio: um backup, um download, uma sincronização. Você só fica sabendo na primeira vez e quando ele falha. Peça um ao seu agente ou leia [docs/day-events.md](docs/day-events.md) (em inglês).
 
 **Os seus horários.** Escreva em `## Home`, no `WORKROOM.md`, por exemplo `- Day start: 09:00` e `- Day close: 19:00`. Sem eles, valem 8h e 18h.
 

@@ -4,6 +4,8 @@ Versions of the Nexus Home blueprint, newest first. Entries are added under `[Un
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
 ### Added
 
 - Day events: a program in `events/morning-brief/`, `events/call-wrap-up/` or `events/daily-wrap-up/` runs when that moment is saved, and only a failure or a first run gets a line. New command `bin/home events`, new page `docs/day-events.md`, and `bin/home update` never touches `events/`.

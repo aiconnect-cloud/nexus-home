@@ -64,7 +64,7 @@ It comes once a day: other sessions that day stay quiet. If you work through the
 
 **Where it is kept.** Each day has a page, `logbook/day/<date>.md`, with its Morning Brief and its Daily Wrap-up. That page is also how the agent knows the brief was already given today.
 
-**Events, for what should happen by itself.** Put a small program in `events/morning-brief/`, `events/call-wrap-up/` or `events/daily-wrap-up/` and the home runs it when that moment is saved: a backup, a download, a sync. You hear about it the first time and when it fails. Ask your agent for one, or read [docs/day-events.md](docs/day-events.md).
+**Events, for what should happen by itself.** Put a small program in `events/morning-brief/`, `events/call-wrap-up/` or `events/daily-wrap-up/` and the home runs it when that moment is saved, with no AI model involved: a backup, a download, a sync. You hear about it the first time and when it fails. Ask your agent for one, or read [docs/day-events.md](docs/day-events.md).
 
 **Your hours.** Write them under `## Home` in `WORKROOM.md`, for example `- Day start: 09:00` and `- Day close: 19:00`. Without them, 08:00 and 18:00.
 

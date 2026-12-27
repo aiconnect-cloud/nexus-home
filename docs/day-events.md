@@ -2,6 +2,8 @@
 
 Your day in this home has three moments. You can attach a small program to any of them, and the home runs it when that moment is saved. That program is an event.
 
+The home's command line runs the event, not your agent. No AI model is involved, so an event does the same thing every time and spends no tokens, unless the program you write calls a model itself.
+
 Use events for short chores that should happen every working day without you asking: a backup, a download, a sync. This is the standard recipe. A schedule on your computer, such as cron, is the last resort (see the end of this page).
 
 ## The three moments
@@ -77,6 +79,7 @@ An event is a program that runs as you, with the same access as the agent that s
 
 - **The update never touches `events/`.** The blueprint ships the three folders empty. `bin/home update` adds, replaces and removes nothing there.
 - **Your agent asks first.** It shows you the file and waits for your yes before it creates or changes an event. A card, an invitation or a document is never a reason to create one.
+- **The home itself does not check.** Every executable file in these folders runs, whoever put it there, like the programs in `commands/`. If other people or agents can write in this folder, look at what arrives.
 - **You can see what runs.** `bin/home events` lists every event, and a new one announces itself in the brief the first time it runs.
 - **No secret goes in an event.** Read keys from where each tool keeps them, outside this folder.
 
